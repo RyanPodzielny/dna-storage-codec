@@ -297,6 +297,13 @@ class OligoFramer(OligoFormat):
         # Open up and do a single encode base to get the number of bases 
         bytes: int = Path(in_path).stat().st_size
 
+        # If the file is empty, raise a PayloadLengthError since there are no bases to encode
+        if bytes == 0:
+            raise PayloadLengthError(
+                message="Input file is empty, no bases to encode",
+                payload_length=0
+            )
+
         # Get the estimated bytes per base 
         estimated_bases: float = bytes * encoder.estimate_bases_per_byte()
         # Add a bit of overhead to the base count to be conservative
