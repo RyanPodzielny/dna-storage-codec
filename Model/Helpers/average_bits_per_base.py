@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from typing import Callable
 
 # The script lives in Model/Helpers/, so its grandparent directory is the project root. Need it to open methods. Resolve first, so
-#   a relative __file__ (e.g. "average_bases_per_byte.py") still goes up from this file's real folder rather than from
+#   a relative __file__ (e.g. "average_bits_per_base.py") still goes up from this file's real folder rather than from
 #   the current directory
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -65,17 +65,17 @@ class Measurement:
         self.encoded_bases: int = encoded_bases
 
 
-    def bases_per_byte(self) -> float:
+    def bits_per_base(self) -> float:
         """
-        Return the encoded bases divided by the original byte count.
+        Return the number of bits per encoded DNA base.
 
         Returns:
-            The number of encoded DNA bases per original byte.
+            The number of bits per encoded DNA base.
 
         Raises:
             ZeroDivisionError: If the original file is empty.
         """
-        return self.encoded_bases / self.original_bytes
+        return (self.original_bytes * 8) / self.encoded_bases
 
 
 
@@ -255,7 +255,7 @@ def create_summaries(measurements: list[Measurement]) -> dict[tuple[str, int | N
         # Add the bases-per-byte rate to the list for this configuration
         if configuration not in grouped_values:
             grouped_values[configuration] = []
-        grouped_values[configuration].append(measurement.bases_per_byte())
+        grouped_values[configuration].append(measurement.bits_per_base())
 
     # Each group has at least one measurement because it was created by a measurement.
     configurations: dict[tuple[str, int | None], Summary] = {}
@@ -292,10 +292,10 @@ def write_measurements(measurements: list[Measurement],
                 "parameter",
                 "original_bytes",
                 "encoded_bases",
-                "bases_per_byte",
-                "average_bases_per_byte",
-                "min_bases_per_byte",
-                "max_bases_per_byte",
+                "bits_per_base",
+                "average_bits_per_base",
+                "min_bits_per_base",
+                "max_bits_per_base",
             ]
         )
         # Print them all pretty
@@ -308,7 +308,7 @@ def write_measurements(measurements: list[Measurement],
                     "" if measurement.parameter is None else measurement.parameter,
                     measurement.original_bytes,
                     measurement.encoded_bases,
-                    f"{measurement.bases_per_byte():.6f}",
+                    f"{measurement.bits_per_base():.6f}",
                     f"{summary.average:.6f}",
                     f"{summary.minimum:.6f}",
                     f"{summary.maximum:.6f}",
