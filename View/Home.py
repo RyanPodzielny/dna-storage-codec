@@ -20,4 +20,5 @@ A full detail of the tool is available in the thesis paper, which can be found i
 st.title("DNA Storage Codec")
 st.write(PAGE_DESCRIPTION)
 
-# TODO: insert PDF viewer for paper 
+# Show the paper
+st.pdf("ThesisPaper.pdf", alt="Thesis Paper", height=825)
